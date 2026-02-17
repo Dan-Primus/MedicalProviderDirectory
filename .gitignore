@@ -1,0 +1,31 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.vs/
+.vscode/
+*.DotSettings
+
+## Built React output (regenerated from ClientApp)
+wwwroot/admin/
+wwwroot/public/
+
+## Uploads
+uploads/csv/*
+uploads/images/pending/*
+uploads/images/approved/*
+uploads/images/rejected/*
+!uploads/**/.gitkeep
+
+## Node
+node_modules/
+dist/
+
+## Config
+appsettings.Development.json
+
+## OS
+.DS_Store
+Thumbs.db
+*.log

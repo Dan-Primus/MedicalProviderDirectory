@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>MedicalProviderDirectory.Api</RootNamespace>
+    <SpaRoot>ClientApp\</SpaRoot>
+    <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)admin\node_modules\**;$(SpaRoot)public\node_modules\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MedicalProviderDirectory.Core\MedicalProviderDirectory.Core.csproj" />
+    <ProjectReference Include="..\MedicalProviderDirectory.Data\MedicalProviderDirectory.Data.csproj" />
+  </ItemGroup>
+
+  <!-- Don't include ClientApp source in publish output -->
+  <ItemGroup>
+    <Content Remove="$(SpaRoot)**" />
+    <None Remove="$(SpaRoot)**" />
+    <None Include="$(SpaRoot)**" Exclude="$(SpaRoot)admin\node_modules\**;$(SpaRoot)public\node_modules\**" />
+  </ItemGroup>
+
+  <!--
+    Build both React SPAs during 'dotnet publish'.
+    In development, use 'npm run dev' in each ClientApp folder for hot reload,
+    or run 'dotnet run' which will serve pre-built files from wwwroot.
+  -->
+  <Target Name="BuildClientApps" BeforeTargets="Build" Condition="!Exists('wwwroot\admin\index.html') Or !Exists('wwwroot\public\index.html')">
+    <Message Importance="high" Text="Building React client apps..." />
+
+    <!-- Admin app -->
+    <Exec WorkingDirectory="$(SpaRoot)admin" Command="npm install" />
+    <Exec WorkingDirectory="$(SpaRoot)admin" Command="npm run build" />
+
+    <!-- Public app -->
+    <Exec WorkingDirectory="$(SpaRoot)public" Command="npm install" />
+    <Exec WorkingDirectory="$(SpaRoot)public" Command="npm run build" />
+  </Target>
+
+  <Target Name="PublishClientApps" AfterTargets="ComputeFilesToPublish">
+    <!-- Ensure built files are included in publish -->
+    <ItemGroup>
+      <DistFiles Include="wwwroot\admin\**" />
+      <DistFiles Include="wwwroot\public\**" />
+      <ResolvedFileToPublish Include="@(DistFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>wwwroot\%(DistFiles.RecursiveDir)%(DistFiles.Filename)%(DistFiles.Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+</Project>
